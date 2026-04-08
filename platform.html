@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailOps Pro — Mailer Automation Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090d;
+  --surface: #0d1119;
+  --surface2: #111827;
+  --border: #1e2a38;
+  --border2: #253040;
+  --accent: #00e5ff;
+  --accent2: #ff4d6d;
+  --accent3: #39ff85;
+  --accent4: #ffb020;
+  --accent5: #b06dff;
+  --text: #c8d8e8;
+  --text2: #607080;
+  --text3: #8099b0;
+  --sidebar-w: 220px;
+  --header-h: 56px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+.header {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent5), transparent);
+  opacity: 0.5;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent5));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.logo-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.logo-text span {
+  color: var(--accent);
+}
+
+.logo-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  padding: 2px 7px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.25);
+  color: var(--accent);
+  border-radius: 4px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.header-spacer { flex: 1; }
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text2);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(57,255,133,.4); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 4px rgba(57,255,133,.0); }
+}
+
+.tools-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text2);
+  padding: 3px 9px;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.sidebar-section {
+  padding: 16px 12px 6px;
+}
+
+.sidebar-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text2);
+  padding: 0 6px;
+  margin-bottom: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  border: 1px solid transparent;
+  margin-bottom: 3px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.04); }
+
+.nav-item.active {
+  background: rgba(0,229,255,0.07);
+  border-color: rgba(0,229,255,0.2);
+}
+
+.nav-item.active .nav-icon { color: var(--accent); }
+.nav-item.active .nav-label { color: var(--text); }
+.nav-item.active .nav-dot { background: var(--accent); }
+
+.nav-item.tool-2.active { background: rgba(255,77,109,0.07); border-color: rgba(255,77,109,0.2); }
+.nav-item.tool-2.active .nav-icon { color: var(--accent2); }
+.nav-item.tool-2.active .nav-dot { background: var(--accent2); }
+
+.nav-icon {
+  font-size: 1rem;
+  color: var(--text2);
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+  transition: color 0.18s;
+}
+
+.nav-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text3);
+  transition: color 0.18s;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border2);
+  flex-shrink: 0;
+  transition: background 0.18s;
+}
+
+.nav-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem;
+  padding: 2px 5px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+}
+
+.nav-tag.new {
+  background: rgba(57,255,133,0.12);
+  color: var(--accent3);
+  border: 1px solid rgba(57,255,133,0.25);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 12px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-footer-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--text2);
+  letter-spacing: 1px;
+  line-height: 1.8;
+}
+
+/* ── CONTENT ── */
+.content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TAB BAR ── */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  gap: 2px;
+  flex-shrink: 0;
+  height: 40px;
+  overflow-x: auto;
+}
+
+.tab-bar::-webkit-scrollbar { display: none; }
+
+.tab-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.15s;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  position: relative;
+}
+
+.tab-pill:hover { color: var(--text3); background: rgba(255,255,255,0.03); }
+
+.tab-pill.active {
+  color: var(--text);
+  background: rgba(0,229,255,0.07);
+  border-color: rgba(0,229,255,0.15);
+}
+
+.tab-pill .t-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text2);
+}
+
+.tab-pill.active .t-dot { background: var(--accent); }
+
+.tab-pill.active.t2 { background: rgba(255,77,109,0.07); border-color: rgba(255,77,109,0.15); }
+.tab-pill.active.t2 .t-dot { background: var(--accent2); }
+
+/* ── FRAMES ── */
+.frames-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-frame {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.tool-frame.active {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Tool frame header bar */
+.frame-topbar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.frame-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.frame-subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text2);
+}
+
+.frame-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.frame-tag.blue { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.2); }
+.frame-tag.red  { background: rgba(255,77,109,0.1); color: var(--accent2); border: 1px solid rgba(255,77,109,0.2); }
+.frame-tag.grn  { background: rgba(57,255,133,0.1); color: var(--accent3); border: 1px solid rgba(57,255,133,0.2); }
+
+.frame-spacer { flex: 1; }
+
+.open-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  padding: 4px 11px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.15s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.open-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* The iframe itself */
+.tool-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #07090d;
+}
+
+/* ── WELCOME ── */
+.welcome-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 0;
+}
+
+.welcome-pane.hidden { display: none; }
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  max-width: 800px;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.welcome-hero {
+  text-align: center;
+  max-width: 480px;
+}
+
+.welcome-hero h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.welcome-hero h2 span { color: var(--accent); }
+
+.welcome-hero p {
+  font-size: 0.85rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-color, var(--accent));
+  opacity: 0.6;
+}
+
+.tool-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.tool-card:hover::before { opacity: 1; }
+
+.tc-icon { font-size: 1.6rem; margin-bottom: 12px; }
+.tc-name { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.tc-desc { font-size: 0.75rem; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+
+.tc-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tc-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+
+.tc-arrow {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  font-size: 1rem;
+  color: var(--border2);
+  transition: all 0.2s;
+}
+
+.tool-card:hover .tc-arrow { color: var(--text2); transform: translate(2px,-2px); }
+
+/* scrollbar global */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+@media (max-width: 640px) {
+  .sidebar { display: none; }
+  :root { --sidebar-w: 0px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <a class="logo" href="#" onclick="showWelcome();return false;">
+    <div class="logo-icon">⚡</div>
+    <span class="logo-text">Mail<span>Ops</span></span>
+  </a>
+  <span class="logo-badge">PRO</span>
+  <div class="header-spacer"></div>
+  <div class="header-status">
+    <span class="status-dot"></span>
+    <span>ONLINE</span>
+  </div>
+  <span class="tools-count" id="tool-count">2 TOOLS</span>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tools</div>
+
+      <div class="nav-item tool-1 active" onclick="openTool('smtp')" id="nav-smtp">
+        <span class="nav-icon">✉</span>
+        <span class="nav-label">SMTP Forge</span>
+        <span class="nav-dot"></span>
+      </div>
+
+      <div class="nav-item tool-2" onclick="openTool('lists')" id="nav-lists">
+        <span class="nav-icon">≡</span>
+        <span class="nav-label">List Comparator</span>
+        <span class="nav-dot"></span>
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Coming Soon</div>
+
+      <div class="nav-item" style="opacity:0.4;cursor:default">
+        <span class="nav-icon">🔀</span>
+        <span class="nav-label">Bounce Filter</span>
+        <span class="nav-tag new">SOON</span>
+      </div>
+
+      <div class="nav-item" style="opacity:0.4;cursor:default">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Template Builder</span>
+        <span class="nav-tag new">SOON</span>
+      </div>
+
+      <div class="nav-item" style="opacity:0.4;cursor:default">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Stats Dashboard</span>
+        <span class="nav-tag new">SOON</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">
+        MailOps Pro v1.0<br>
+        2 active tools<br>
+        <span style="color:var(--accent3)">● All systems go</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT AREA -->
+  <div class="content">
+
+    <!-- TAB BAR -->
+    <div class="tab-bar" id="tab-bar">
+      <div class="tab-pill active" onclick="openTool('smtp')" id="tab-smtp">
+        <span class="t-dot"></span>
+        <span>SMTP Forge</span>
+      </div>
+      <div class="tab-pill t2" onclick="openTool('lists')" id="tab-lists">
+        <span class="t-dot"></span>
+        <span>List Comparator</span>
+      </div>
+    </div>
+
+    <!-- FRAMES AREA -->
+    <div class="frames-area">
+
+      <!-- SMTP FORGE FRAME -->
+      <div class="tool-frame active" id="frame-smtp">
+        <div class="frame-topbar">
+          <span class="frame-tag blue">SMTP</span>
+          <span class="frame-title">SMTP Forge v4</span>
+          <span class="frame-subtitle">Header Generator + HTML Email Generator</span>
+          <div class="frame-spacer"></div>
+          <span class="frame-tag grn">ACTIVE</span>
+        </div>
+        <iframe class="tool-iframe" id="iframe-smtp" src="smtp_forge.html" title="SMTP Forge"></iframe>
+      </div>
+
+      <!-- LIST COMPARATOR FRAME -->
+      <div class="tool-frame" id="frame-lists">
+        <div class="frame-topbar">
+          <span class="frame-tag red">LISTS</span>
+          <span class="frame-title">List Comparator</span>
+          <span class="frame-subtitle">Compare two lists · find differences · count lines</span>
+          <div class="frame-spacer"></div>
+          <span class="frame-tag grn">ACTIVE</span>
+        </div>
+        <iframe class="tool-iframe" id="iframe-lists" src="list_compare.html" title="List Comparator" loading="lazy"></iframe>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+const TOOLS = {
+  smtp:  { nav: 'nav-smtp',  tab: 'tab-smtp',  frame: 'frame-smtp',  navClass: 'tool-1' },
+  lists: { nav: 'nav-lists', tab: 'tab-lists', frame: 'frame-lists', navClass: 'tool-2' },
+};
+
+let activeTool = 'smtp';
+
+function openTool(id) {
+  if (activeTool === id) return;
+
+  // Deactivate old
+  const old = TOOLS[activeTool];
+  document.getElementById(old.nav).classList.remove('active');
+  document.getElementById(old.tab).classList.remove('active');
+  const oldFrame = document.getElementById(old.frame);
+  oldFrame.style.opacity = '0';
+  oldFrame.style.transform = 'translateY(8px)';
+  setTimeout(() => { oldFrame.classList.remove('active'); }, 220);
+
+  // Activate new
+  activeTool = id;
+  const cur = TOOLS[id];
+  document.getElementById(cur.nav).classList.add('active');
+  document.getElementById(cur.tab).classList.add('active');
+  const newFrame = document.getElementById(cur.frame);
+  newFrame.classList.add('active');
+  requestAnimationFrame(() => {
+    newFrame.style.opacity = '1';
+    newFrame.style.transform = 'translateY(0)';
+  });
+}
+
+function showWelcome() {
+  // just go back to smtp as home
+  openTool('smtp');
+}
+</script>
+</body>
+</html>

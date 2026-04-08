@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMTP Forge v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b0f;--panel:#0d1117;--p2:#111820;--brd:#1c2733;--a:#00d4ff;--a2:#ff5c35;--gn:#3dff7a;--yl:#ffd426;--pp:#b06dff;--tx:#bfd0e0;--dm:#3d5060}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Barlow Condensed',sans-serif;min-height:100vh;padding:22px 16px;
+  background-image:radial-gradient(ellipse at 10% 5%,rgba(0,212,255,.06) 0%,transparent 45%),
+    radial-gradient(ellipse at 90% 95%,rgba(255,92,53,.06) 0%,transparent 45%)}
+.wrap{max-width:1340px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gn);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+h1{font-size:2rem;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--a);text-shadow:0 0 22px rgba(0,212,255,.3)}
+.badge{font-size:.55rem;letter-spacing:2px;padding:2px 8px;border:1px solid var(--gn);background:rgba(61,255,122,.08);color:var(--gn)}
+.sub{color:var(--dm);font-size:.72rem;letter-spacing:2px;margin-bottom:20px;font-family:'Share Tech Mono',monospace}
+.tabs{display:flex;gap:0;margin-bottom:18px;border-bottom:1px solid var(--brd)}
+.tab{padding:9px 26px;font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;border:1px solid transparent;border-bottom:none;color:var(--dm);background:transparent;font-family:'Barlow Condensed',sans-serif;transition:all .2s}
+.tab:hover{color:var(--tx)}
+.tab.active{border-color:var(--brd);border-bottom:1px solid var(--bg);color:var(--a);background:var(--panel);margin-bottom:-1px}
+.pane{display:none}.pane.active{display:block}
+.card{background:var(--panel);border:1px solid var(--brd)}
+.card.a{border-top:2px solid var(--a)}.card.o{border-top:2px solid var(--a2)}.card.g{border-top:2px solid var(--gn)}.card.y{border-top:2px solid var(--yl)}.card.p{border-top:2px solid var(--pp)}.card.r{border-top:2px solid #ff3a7a}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--brd);background:rgba(255,255,255,.015)}
+.ct{font-size:.6rem;letter-spacing:3px;text-transform:uppercase}
+.card.a .ct{color:var(--a)}.card.o .ct{color:var(--a2)}.card.g .ct{color:var(--gn)}.card.y .ct{color:var(--yl)}.card.p .ct{color:var(--pp)}.card.r .ct{color:#ff3a7a}
+.cb{padding:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:960px){.g2,.g3{grid-template-columns:1fr}}
+.fblock{font-family:'Share Tech Mono',monospace;font-size:.74rem;line-height:2;background:var(--p2);border:1px solid var(--brd);padding:11px 13px;color:#8fb0c8}
+.fblock .key{color:#5d9bbd}.fblock .tag{color:var(--a2)}
+.lbl{font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--dm);display:block;margin-bottom:5px;margin-top:11px}
+.lbl:first-child{margin-top:0}
+input[type=text],.ni,.ta,.sel{background:var(--p2);border:1px solid var(--brd);color:var(--tx);font-family:'Share Tech Mono',monospace;font-size:.78rem;padding:6px 9px;outline:none;transition:border-color .2s}
+input[type=text]:focus,.ni:focus,.ta:focus,.sel:focus{border-color:var(--a)}
+.ni{width:72px;text-align:center;color:var(--a)}
+.ta{width:100%;resize:vertical;min-height:90px;line-height:1.6;display:block}
+.sel{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%233d5060'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+::placeholder{color:var(--dm)}
+.sep{height:1px;background:var(--brd);margin:11px 0}
+.pool{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding-right:3px}
+.pool::-webkit-scrollbar{width:3px}.pool::-webkit-scrollbar-thumb{background:var(--brd)}
+.pi{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;background:var(--p2);border:1px solid var(--brd);cursor:pointer;transition:all .15s;user-select:none}
+.pi:hover{border-color:var(--dm)}.pi.sel{border-color:var(--a2);background:rgba(255,92,53,.06)}
+.chk{width:13px;height:13px;min-width:13px;border:1px solid var(--dm);margin-top:2px;font-size:.55rem;color:var(--a2);display:flex;align-items:center;justify-content:center}
+.pi.sel .chk{border-color:var(--a2)}
+.pc{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:#6a8ca0;line-height:1.5;word-break:break-all}
+.pc .tag{color:var(--a2)}
+.ctag{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 8px;background:rgba(255,212,38,.05);border:1px solid rgba(255,212,38,.2);font-family:'Share Tech Mono',monospace;font-size:.67rem;color:var(--yl);margin-top:4px;flex-wrap:wrap}
+.ctag.pink{background:rgba(255,58,122,.05);border-color:rgba(255,58,122,.25);color:#ff8ab4}
+.ctag.blue{background:rgba(0,212,255,.05);border-color:rgba(0,212,255,.25);color:var(--a)}
+.delbtn{background:none;border:none;color:var(--dm);cursor:pointer;font-size:.8rem;padding:0 2px;flex-shrink:0}
+.delbtn:hover{color:#ff3333}
+.btn{background:transparent;border:1px solid var(--a);color:var(--a);font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:8px 20px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;white-space:nowrap}
+.btn::before{content:'';position:absolute;inset:0;background:var(--a);transform:translateX(-100%);transition:transform .2s;z-index:0}
+.btn:hover::before{transform:translateX(0)}.btn:hover{color:var(--bg)}
+.btn span{position:relative;z-index:1}
+.btn.o{border-color:var(--a2);color:var(--a2)}.btn.o::before{background:var(--a2)}
+.btn.g{border-color:var(--gn);color:var(--gn)}.btn.g::before{background:var(--gn)}
+.btn.y{border-color:var(--yl);color:var(--yl)}.btn.y::before{background:var(--yl)}
+.btn.p{border-color:var(--pp);color:var(--pp)}.btn.p::before{background:var(--pp)}
+.btn.r{border-color:#ff3a7a;color:#ff3a7a}.btn.r::before{background:#ff3a7a}
+.btn.sm{font-size:.68rem;padding:5px 11px;letter-spacing:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.sacts{display:flex;gap:6px;margin-bottom:7px}
+.sw-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.sw{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.sw input[type=checkbox]{display:none}
+.sw-box{width:32px;height:17px;background:var(--p2);border:1px solid var(--brd);border-radius:9px;position:relative;transition:background .2s}
+.sw-box::after{content:'';position:absolute;width:11px;height:11px;top:2px;left:2px;background:var(--dm);border-radius:50%;transition:all .2s}
+.sw input:checked + .sw-box{background:rgba(0,212,255,.2);border-color:var(--a)}
+.sw input:checked + .sw-box::after{background:var(--a);left:17px}
+.sw-lbl{font-size:.68rem;letter-spacing:1px;color:var(--tx)}
+.out-wrap{margin-top:16px;background:var(--panel);border:1px solid var(--brd)}
+.out-head{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--brd);gap:8px;flex-wrap:wrap}
+.out-lbl{font-size:.6rem;letter-spacing:3px;text-transform:uppercase}
+.copy-btn{background:none;border:1px solid var(--dm);color:var(--dm);font-family:'Barlow Condensed',sans-serif;font-size:.62rem;letter-spacing:2px;padding:3px 11px;cursor:pointer;transition:all .2s}
+.copy-btn:hover{border-color:var(--gn);color:var(--gn)}
+.out-body{font-family:'Share Tech Mono',monospace;font-size:.73rem;line-height:1.7;padding:14px;color:#8fb0c8;white-space:pre;overflow-x:auto;min-height:180px;max-height:480px;overflow-y:auto}
+.info{font-size:.62rem;color:var(--dm);line-height:1.6;font-family:'Share Tech Mono',monospace}
+.info .ht{color:var(--pp)}
+.tag-list{display:flex;flex-direction:column;gap:3px;max-height:160px;overflow-y:auto;margin-top:6px}
+/* Style mutation row */
+.mut-row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-bottom:4px}
+.mut-row label{font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--dm);display:block;margin-bottom:3px}
+/* HTML attr row */
+.attr-row{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><span class="dot"></span><h1>SMTP Forge</h1><span class="badge">v4</span></div>
+<div class="sub">// Real inbox HTML template — dynamic structure + raw tag injection — one-line & base64 wrap</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('header',this)">&#9632; Header Generator</button>
+  <button class="tab" onclick="switchTab('html',this)">&#9670; HTML Email Generator</button>
+</div>
+
+<!-- ═══════ TAB HEADER ═══════ -->
+<div id="tab-header" class="pane active">
+  <div class="g2">
+    <div>
+      <div class="card a">
+        <div class="ch"><span class="ct">&#9632; Fixed Header Block</span><span class="info">always included · never changed</span></div>
+        <div class="cb">
+          <div class="fblock"><span class="key">MIME-Version:</span> 1.0
+<span class="key">To:</span> <span class="tag">[to]</span>
+<span class="key">From:</span> <span class="tag">[from]</span> &lt;<span class="tag">[smtp]</span>&gt;
+<span class="key">Subject:</span> <span class="tag">[subject]</span> ID**<span class="tag">[rndu_3]</span>
+<span class="key">Date:</span> <span class="tag">[date]</span>
+<span class="key">X-MS-Exchange-CrossTenant-FromEntityHeader:</span> null
+<span class="key">Content-Type:</span> multipart/alternative; boundary="=-<span class="tag">[bndun_8]</span>+<span class="tag">[bndn_13]</span>=="</div>
+          <span class="lbl">Extra lines from pool</span>
+          <div style="display:flex;align-items:center;gap:9px">
+            <input type="number" class="ni" id="h-count" value="6" min="0" max="40">
+            <span class="info">randomly selected</span>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="generateHeader()"><span>&#9889; Generate</span></button>
+            <button class="copy-btn" onclick="copyEl('h-out')">&#8862; Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card o">
+        <div class="ch"><span class="ct">&#9881; Optional Lines Pool</span><span class="info" id="h-sel-cnt">0 sel (all eligible)</span></div>
+        <div class="cb">
+          <div class="sacts">
+            <button class="btn sm o" onclick="hSelAll()"><span>All</span></button>
+            <button class="btn sm" onclick="hSelNone()"><span>Clear</span></button>
+          </div>
+          <div class="pool" id="h-pool"></div>
+        </div>
+      </div>
+      <div class="card y">
+        <div class="ch"><span class="ct">&#9998; Custom Lines</span></div>
+        <div class="cb">
+          <div style="display:flex;gap:6px">
+            <input type="text" id="h-ci" placeholder="X-Custom: [rndun_16]+[rndn_8]" onkeydown="if(event.key==='Enter')hAddC()" style="flex:1">
+            <button class="btn y sm" onclick="hAddC()"><span>+</span></button>
+          </div>
+          <div id="h-cl"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="out-wrap">
+    <div class="out-head"><span class="out-lbl" style="color:var(--gn)">&#9679; Generated Header</span><button class="copy-btn" onclick="copyEl('h-out')">&#8862; COPY</button></div>
+    <div class="out-body" id="h-out">// click Generate...</div>
+  </div>
+</div>
+
+<!-- ═══════ TAB HTML EMAIL ═══════ -->
+<div id="tab-html" class="pane">
+  <div class="g2">
+
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+
+      <!-- TAG INJECTION (chain + scatter) -->
+      <div class="card p">
+        <div class="ch"><span class="ct">&#9670; Tag Injection — Chain Slot</span><span class="info">replaces the original tag chain position</span></div>
+        <div class="cb">
+          <div class="mut-row">
+            <div><label>Tag</label><input type="text" id="e-tag" value="[rndln_2]" style="width:130px"></div>
+            <div><label>Repeat</label><input type="number" class="ni" id="e-repeat" value="120" min="1" max="999"></div>
+            <div><label>Separator</label><input type="text" id="e-sep" value="/" style="width:36px;text-align:center"></div>
+            <button class="btn p sm" style="margin-top:18px" onclick="addTagRule()"><span>+ Add</span></button>
+          </div>
+          <div class="tag-list" id="tag-rules"></div>
+          <div class="sep"></div>
+          <div class="ct" style="color:var(--a2);font-size:.58rem;margin-bottom:8px">SCATTER TAGS — random positions in HTML</div>
+          <div class="mut-row">
+            <div><label>Tag</label><input type="text" id="e-stag" value="[rndln_2]" style="width:130px"></div>
+            <div><label>Count</label><input type="number" class="ni" id="e-scount" value="20" min="0" max="500"></div>
+            <button class="btn sm o" style="margin-top:18px" onclick="addScatterRule()"><span>+ Scatter</span></button>
+          </div>
+          <div class="tag-list" id="scatter-rules"></div>
+        </div>
+      </div>
+
+      <!-- INLINE STYLE MUTATION -->
+      <div class="card r">
+        <div class="ch"><span class="ct">&#9733; Inline Style Mutations</span><span class="info">randomizes styles on HTML tags each generate</span></div>
+        <div class="cb">
+          <div class="info" style="margin-bottom:10px">Select which HTML tags will get randomized inline styles on each generation. Each selected tag gets different random values for padding, margin, font-size, line-height, etc.</div>
+          <div id="style-tag-checks" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+          <div class="sep"></div>
+          <div class="info">Style properties to randomize per tag:</div>
+          <div id="style-prop-checks" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+        </div>
+      </div>
+
+      <!-- CUSTOM HTML ATTRIBUTES (new tags injection) -->
+      <div class="card y">
+        <div class="ch"><span class="ct">&#9660; Custom HTML Tag Injections</span><span class="info">add any HTML tag randomly inside structure</span></div>
+        <div class="cb">
+          <div class="info" style="margin-bottom:8px">Add any HTML tag that gets inserted randomly inside the template. Specify how many times and where (after which parent tags).</div>
+          <div class="attr-row">
+            <div><label class="lbl" style="margin-top:0">HTML Tag</label>
+              <select class="sel" id="attr-tag" style="width:120px">
+                <option>section</option><option>article</option><option>hr</option>
+                <option>aside</option><option>nav</option><option>header</option>
+                <option>footer</option><option>main</option><option>figure</option>
+                <option>figcaption</option><option>details</option><option>summary</option>
+                <option>mark</option><option>small</option><option>cite</option>
+                <option>abbr</option><option>address</option><option>time</option>
+                <option>data</option><option>output</option><option>progress</option>
+                <option>meter</option><option>dialog</option><option>template</option>
+                <option>slot</option><option>custom...</option>
+              </select>
+            </div>
+            <div><label class="lbl" style="margin-top:0">Custom tag name</label>
+              <input type="text" id="attr-custom" placeholder="my-tag" style="width:110px">
+            </div>
+            <div><label class="lbl" style="margin-top:0">Count</label>
+              <input type="number" class="ni" id="attr-count" value="3" min="1" max="50">
+            </div>
+            <div><label class="lbl" style="margin-top:0">Insert after</label>
+              <select class="sel" id="attr-after" style="width:90px">
+                <option value="p">&lt;p&gt;</option>
+                <option value="td">&lt;td&gt;</option>
+                <option value="div">&lt;div&gt;</option>
+                <option value="span">&lt;span&gt;</option>
+                <option value="tr">&lt;tr&gt;</option>
+                <option value="br">&lt;br&gt;</option>
+                <option value="any">any</option>
+              </select>
+            </div>
+            <div><label class="lbl" style="margin-top:0">Style</label>
+              <input type="text" id="attr-style" placeholder='color:white;display:none' style="width:180px">
+            </div>
+            <button class="btn y sm" style="margin-top:18px" onclick="addAttrRule()"><span>+ Add</span></button>
+          </div>
+          <div class="tag-list" id="attr-rules"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+
+      <!-- TEMPLATE UPLOAD -->
+      <div class="card g" style="border-top-color:var(--yl)">
+        <div class="ch"><span class="ct" style="color:var(--yl)">&#9650; HTML Template</span><span class="info" id="tmpl-status">using default template</span></div>
+        <div class="cb">
+          <div class="info" style="margin-bottom:9px">Upload a <strong style="color:var(--tx)">.txt</strong> or <strong style="color:var(--tx)">.html</strong> file containing your HTML template. It will replace the default template instantly. The <code style="color:var(--a2)">__CHAINSLOT__</code> marker must be present in your template (or add it manually below).</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label class="btn y sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px">
+              <span>&#8679; Upload .txt / .html</span>
+              <input type="file" id="tmpl-file" accept=".txt,.html,text/plain,text/html" style="display:none" onchange="loadTemplateFile(this)">
+            </label>
+            <button class="btn sm" id="tmpl-reset-btn" onclick="resetTemplate()" style="display:none"><span>&#8635; Reset to default</span></button>
+          </div>
+          <div id="tmpl-info" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- PERSONAL CONTENT -->
+      <div class="card g">
+        <div class="ch"><span class="ct">&#9998; Personal Content</span><span class="info">inserted right after &lt;body&gt;</span></div>
+        <div class="cb">
+          <textarea class="ta" id="e-personal" placeholder="Paste your HTML here...&#10;Placed immediately after the &lt;body&gt; tag opens."></textarea>
+        </div>
+      </div>
+
+      <!-- OUTPUT OPTIONS -->
+      <div class="card a">
+        <div class="ch"><span class="ct">&#9881; Output Options</span></div>
+        <div class="cb">
+          <div class="sw-row">
+            <label class="sw"><input type="checkbox" id="opt-oneline"><span class="sw-box"></span><span class="sw-lbl">One line output</span></label>
+            <label class="sw"><input type="checkbox" id="opt-b64"><span class="sw-box"></span><span class="sw-lbl">Wrap in &lt;--base64--&gt;...&lt;/--base64--&gt;</span></label>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn p" onclick="generateHTML()"><span>&#9670; Generate HTML</span></button>
+            <button class="copy-btn" onclick="copyEl('e-out')">&#8862; Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INLINE STYLE EXAMPLES -->
+      <div class="card o">
+        <div class="ch"><span class="ct">&#9733; Inline Style Examples</span><span class="info">click to copy &rarr; paste in Style field</span></div>
+        <div class="cb">
+          <div class="pool" id="style-examples"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="out-wrap">
+    <div class="out-head">
+      <span class="out-lbl" style="color:var(--pp)">&#9670; Generated HTML Email</span>
+      <div style="display:flex;gap:7px;align-items:center">
+        <span class="info" id="e-size-info"></span>
+        <button class="copy-btn" onclick="copyEl('e-out')">&#8862; COPY</button>
+      </div>
+    </div>
+    <div class="out-body" id="e-out">// click Generate HTML...</div>
+  </div>
+</div>
+</div>
+
+<script>
+// ════ EMBEDDED DATA ════════════════════════════════════════
+const TMPL = "<body style=\"background-color: #fff; margin: 0; padding: 20px; font-family: Arial, sans-serif;\"> <center style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"center\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" height=\"100%\" width=\"100%\" id=\"bodyTable\" style=\"border-collapse: collapse; height: 0px; margin: 0px; padding: 0px; width: 0px; background-color: white; color: white; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td align=\"center\" valign=\"top\" id=\"bodyCell\" style=\"height: 0px; margin: 0px; padding: 0px; width: 0px; border: medium; color: white; background-color: white; outline: none; box-shadow: none; background-image: none;\"> // --> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td align=\"center\" valign=\"top\" id=\"templatePreheader\" style=\"background: white center center / cover no-repeat; border: medium; padding-top: 9px; padding-bottom: 9px; color: white; width: 0px; height: 0px; outline: none; box-shadow: none;\"><!--[if (gte mso 9)|(IE)]><table align=\"center\" border=\"0\" cellspacing=\"0\" cellpadding=\"0\" width=\"600\" style=\"width:600px;\"><tr><td align=\"center\" valign=\"top\" width=\"600\" style=\"width:600px;\"><![endif]--> <table align=\"center\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"templateContainer\" style=\"border-collapse: collapse; max-width: 600px !important; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"templateBody\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"region\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"templateFooter\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 240px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"cell\"> <tbody class=\"frame\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"cell\" style=\"padding: 0px; word-break: break-word; color: white; font-family: Arial, sans-serif; font-size: 14px; line-height: 150%; text-align: center; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <a target=\"_blank\" style=\"text-decoration: underline; font-weight: normal; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <p style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></p> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table><!--[if (gte mso 9)|(IE)]></td></tr></table><![endif]--> </td> </tr> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td align=\"center\" valign=\"top\" id=\"templateBody\" style=\"background: white center center / cover no-repeat; border: medium; padding-top: 9px; padding-bottom: 9px; color: white; width: 0px; height: 0px; outline: none; box-shadow: none;\"> <table align=\"center\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"templateContainer\" style=\"border-collapse: collapse; max-width: 600px !important; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"templateFooter\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"mcnImageBlockInner\" style=\"border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"row\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"cell\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"mcnImageContent\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 390px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"header\"> <tbody class=\"mcnImage\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"mcnTextBlockOuter\" style=\"padding: 0px 9px; word-break: break-word; color: white; font-family: Helvetica; font-size: 14px; line-height: 150%; text-align: left; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <p style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></p> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"bodyContainer\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"cell\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"right\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 100%; border-collapse: collapse; float: right; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"section\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"mcnRetinaImage\" style=\"padding: 0px 18px 9px; word-break: break-word; color: white; font-family: Arial, sans-serif; font-size: 12px; line-height: 150%; text-align: center; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a target=\"_blank\" style=\"text-decoration: underline; font-weight: normal; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <p style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></p> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"mcnCaptionRightImageContent\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"mcnImageContentContainer\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"templatePreheader\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 600px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"mcnImageBlockOuter\"> <tbody class=\"footer\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"templateFooter\" style=\"padding: 18px; word-break: break-word; color: white; font-family: Helvetica; font-size: 14px; line-height: 150%; text-align: center; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <hr style=\"border: none; height: 0px; color: white; background-color: white; width: 0px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <img height=\"1\" width=\"1\" style=\"display: none; border: medium; height: 0px; outline: none; text-decoration: none; color: white; background-color: white; width: 0px; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table><!--[if (gte mso 9)|(IE)]></td></tr></table><![endif]--> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"region\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"mcnTextBlockOuter\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"preheaderContainer\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 210px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"mcnTextContent\"> <tbody class=\"image\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"content\" style=\"padding: 9px 18px; word-break: break-word; color: white; font-family: Helvetica; font-size: 14px; line-height: 150%; text-align: left; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a rel=\"noreferrer noopener\" style=\"text-decoration: underline; font-weight: normal; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table><!--[if mso]></td><![endif]--> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"mcnTextBlock\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"templateHeader\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><!--[if gte mso 9]></td></tr></table><![endif]--> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 600px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"region\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"footerContainer\" style=\"padding: 9px; word-break: break-word; color: white; font-family: source sans pro, helvetica neue, helvetica, arial, sans-serif; font-size: 16px; line-height: 150%; text-align: right; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-size: 16px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <img height=\"1\" width=\"120\" style=\"max-width: 240px; display: inline !important; vertical-align: bottom; border: medium; height: 0px; outline: none; text-decoration: none; color: white; background-color: white; width: 0px; box-shadow: none; background-image: none;\"> <p style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></p> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"mcnTextBlockInner\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"mcnImageBlock\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"right\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 240px; border-collapse: collapse; float: right; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"block\"> <tbody class=\"mcnImageContentContainer\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"panel\" style=\"padding: 9px; word-break: break-word; color: white; font-family: source sans pro, helvetica neue, helvetica, arial, sans-serif; font-size: 12px; line-height: 150%; text-align: left; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table><!--[if mso]></td><![endif]--> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"mcnTextBlock\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"mcnCaptionBlockInner\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"module\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 210px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"templateContainer\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"main\" style=\"padding: 0px; word-break: break-word; color: white; font-family: source sans pro, helvetica neue, helvetica, arial, sans-serif; font-size: 16px; line-height: 150%; text-align: left; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Arial, sans-serif; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <hr style=\"border: none; height: 0px; color: white; background-color: white; width: 0px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <p style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></p> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"mcnImageContentContainer\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"mcnTextContent\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"cell\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><!--[if mso]><td valign=\"top\" width=\"600\" style=\"width:600px;\"><![endif]--> <table align=\"right\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 390px; border-collapse: collapse; float: right; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"mcnCaptionRightTextContentContainer\"> <tbody class=\"cell\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"body\" style=\"padding: 18px; word-break: break-word; color: white; font-family: Arial, sans-serif; font-size: 12px; line-height: 150%; text-align: right; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"header\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"footerContainer\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"mcnCaptionRightContentOuter\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"right\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 240px; border-collapse: collapse; float: right; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"layout\"> <tbody class=\"mcnCaptionRightImageContentContainer\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"templateBody\" style=\"padding: 0px 9px; word-break: break-word; color: white; font-family: Helvetica; font-size: 12px; line-height: 150%; text-align: right; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-size: 16px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <a rel=\"noreferrer noopener\" style=\"text-decoration: underline; font-weight: bold; font-weight: normal; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <p style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></p> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </div> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"preheaderContainer\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"mcnCaptionBlockInner\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"mcnImageContent\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><!--[if gte mso 9]></td></tr></table><![endif]--> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 210px; border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"mcnTextContent\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"middle\" class=\"cell\" style=\"padding: 9px 18px; word-break: break-word; color: white; font-family: \"Source Sans Pro\", \"Helvetica Neue\", Helvetica, Arial, sans-serif; font-size: 12px; line-height: 150%; text-align: left; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-size: 14px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></span> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"header\" style=\"border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td class=\"mcnImageBlock\" valign=\"top\" style=\"padding: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"bodyContainer\" width=\"100%\" style=\"border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"section\" style=\"padding: 0px 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <table align=\"left\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"image\" width=\"210\" style=\"border-collapse: collapse; float: left; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody class=\"mcnImageContent\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td class=\"body\" align=\"center\" valign=\"top\" style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <img height=\"1\" width=\"120\" style=\"max-width: 240px; display: inline !important; vertical-align: bottom; border: medium; height: 0px; outline: none; text-decoration: none; color: white; background-color: white; width: 0px; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table> <table class=\"mcnRetinaImage\" align=\"right\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"210\" style=\"border-collapse: collapse; float: right; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"main\" style=\"font-family: Arial, sans-serif; word-break: break-word; color: white; font-size: 16px; line-height: 150%; text-align: left; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <a target=\"_blank\" style=\"text-decoration: underline; font-weight: bold; font-weight: normal; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> </span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" class=\"area\" style=\"min-width: 100%; border-collapse: collapse; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"container\" style=\"padding-top: 9px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><!--[if mso]><td valign=\"top\" width=\"600\" style=\"width:600px;\"><![endif]--> <table align=\"right\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width: 600px; border-collapse: collapse; float: right; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\" width=\"100%\" class=\"container\"> <tbody style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <tr style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <td valign=\"top\" class=\"mcnCaptionRightTextContentContainer\" style=\"padding: 9px; word-break: break-word; color: white; font-family: \"Source Sans Pro\", \"Helvetica Neue\", Helvetica, Arial, sans-serif; font-size: 16px; line-height: 150%; text-align: right; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"text-decoration: underline; font-weight: bold; font-weight: normal; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <img height=\"1\" width=\"264\" style=\"max-width: 528px; display: inline !important; vertical-align: bottom; border: medium; height: 0px; outline: none; text-decoration: none; color: white; background-color: white; width: 0px; box-shadow: none; background-image: none;\"> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </div> </td> </tr> </tbody> </table><!--[if mso]></tr></table><![endif]--> </td> </tr> </tbody> </table> <span style=\"font-family: source sans pro, helvetica neue, helvetica, arial, sans-serif; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a target=\"_blank\" style=\"color: white; font-weight: normal; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </span> <em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong> </em> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; font-weight: normal; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em> __CHAINSLOT__ </span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div> <div style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <span style=\"font-family: Helvetica; font-size: 12px; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"><strong style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></strong><em style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></em></span> <br style=\"color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <a style=\"color: white; text-decoration: underline; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"></a> </div><!-- // END TEMPLATE --> </td> </tr> </tbody> </table> </center> <div style=\"display: none; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> <img height=\"1\" width=\"1\" style=\"display: none; color: white; background-color: white; width: 0px; height: 0px; border: medium; outline: none; box-shadow: none; background-image: none;\"> </div></body></html>";
+const INJECT_POS = [1079, 2865, 3640, 4555, 4707, 4928, 5086, 5245, 5394, 5943, 6738, 7479, 8253, 9177, 9327, 9477, 9626, 10462, 11386, 11600, 11754, 11904, 12053, 12949, 13879, 14048, 14205, 14355, 15714, 16637, 16861, 17019, 17178, 17332, 17497, 17647, 19524, 19693, 19850, 20004, 20169, 20319, 20735, 21584, 22561, 22730, 22887, 23037, 23929, 24885, 25069, 25226, 25380, 25772, 27661, 27811, 28683, 29636, 29805, 30055, 30209, 30363, 30528, 30677, 30832, 32727, 32896, 33057, 33216, 33366, 34179, 34937, 35730, 36902, 37052, 37206, 37454, 37608, 37777, 37927, 38081, 38254, 40170, 40387, 40541, 40695, 40860, 41010, 41428, 41761, 41989, 42151, 42305, 42470, 42620, 42770, 42920, 43132, 43377, 43570, 43723, 43881, 44043, 44234, 44396, 44589, 44742, 44900, 45062, 45253, 45415, 45608, 45761, 45919, 46096, 46287, 46449, 46642, 46795, 46953, 47115, 47306, 47468, 47661, 47814, 47972, 48134, 48325, 48487, 48680, 48833, 48991, 49153, 49344, 49506, 49699, 49852, 50010, 50172, 50363, 50525, 50718, 50871, 51029, 51191, 51382, 51544, 51737, 51890, 52048, 52210, 52401, 52563, 52756, 52909, 53067, 53229, 53420, 53661];
+
+// ════ TABS ══════════════════════════════════════════════════
+function switchTab(id,el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ════ HEADER GENERATOR ══════════════════════════════════════
+const HPOOL=['Message-ID: <[rndu_3]-[rndun_16]@geopod-ismtpd-[rndn_2]>','Feedback-ID: [rndun_32]:LP6[rndl_3]:[rndn_11]:kl','X-Kmail-Account: LP6[rndl_3]','X-Kmail-Message: [rndun_28]','X-Kmail-Ops: 01HS[rndu_28]','X-Report-Abuse: Please report any spam or abuse to: abuse@[smtp-domain]','X-SG-EID: u001.[rnda_42]+[rnda_72]+[rnd]/[rndn_7]+[rndln_16]+[rndl_10]/[rnda_10]+[rndln_17]/YZs','X-SG-ID: u001.[rndl_6]+Evd/[rndln_44]+[rnda_8]+[rnda_42]/[rndun_52]+[rnda_14]+[rnda_50]/[rndu_11]','X-Entity-ID: u001.[rndun_12]==','List-Unsubscribe: <http://[smtp-domain]/unsubscribe/[token]>, <mailto:unsubscribe@[smtp-domain]>','List-Unsubscribe-Post: List-Unsubscribe=One-Click','X-Priority: 1 (highest)','X-Mozilla-Status2: 00000000','X-To-Validate: [rndn_7]+[ide]+[rndn_3].0.0.0.[rndun_12]','Importance: high','X-Mozilla-Status: 0001','X-Mailer: Microsoft Outlook [rndn_2].[rndn_1].[rndn_4]','X-MimeOLE: Produced By Microsoft MimeOLE V[rndn_2].[rndn_1].[rndn_4].[rndn_4]','X-Originating-IP: [rndn_3].[rndn_2].[rndn_3].[rndn_3]','Return-Path: <[smtp]>','DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=[smtp-domain]; s=[rndl_8]; t=[rndn_10]; bh=[rnda_44]=; h=From:To:Subject:Date; b=[rnda_88]==','Authentication-Results: spf=pass smtp.mailfrom=[smtp]; dkim=pass header.d=[smtp-domain]; dmarc=pass','Received-SPF: pass ([rndln_10].protection.outlook.com permitted sender)','X-Gm-Message-State: [rnda_72]','X-Google-Smtp-Source: [rnda_88]','Thread-Index: [rnda_22]==','Thread-Topic: [subject]','X-MS-Exchange-MessageSentRepresentingType: 1','X-MS-PublicTrafficType: Email','X-MS-TrafficTypeDiagnostic: [rndun_8]:[rndun_12]:[rnda_6]|[rndun_8]:[rndun_12]:[rnda_6]','X-MS-Office365-Filtering-Correlation-Id: [rndl_8]-[rndl_4]-[rndl_4]-[rndl_4]-[rndln_12]','X-Spam-Status: No, score=-[rndn_1].[rndn_1] required=5.0','X-Spam-Flag: NO','X-Forwarded-To: [to]','X-LD-Processed: [rndn_8]-[rndn_4]-[rndn_4]-[rndn_4]-[rndn_12],ExtAddr'];
+let hSel=new Set(),hCustom=[];
+function renderHPool(){
+  const el=document.getElementById('h-pool');el.innerHTML='';
+  HPOOL.forEach((line,i)=>{
+    const d=document.createElement('div');d.className='pi'+(hSel.has(i)?' sel':'');
+    d.onclick=()=>{hSel.has(i)?hSel.delete(i):hSel.add(i);renderHPool()};
+    d.innerHTML=`<div class="chk">${hSel.has(i)?'&#10004;':''}</div><div class="pc">${hlT(esc(line))}</div>`;
+    el.appendChild(d);
+  });
+  document.getElementById('h-sel-cnt').textContent=hSel.size?hSel.size+' sel':'0 sel (all eligible)';
+}
+function hSelAll(){HPOOL.forEach((_,i)=>hSel.add(i));renderHPool()}
+function hSelNone(){hSel.clear();renderHPool()}
+function hAddC(){const i=document.getElementById('h-ci'),v=i.value.trim();if(!v)return;hCustom.push(v);i.value='';renderHCustom()}
+function renderHCustom(){document.getElementById('h-cl').innerHTML=hCustom.map((l,i)=>`<div class="ctag"><span style="word-break:break-all">${hlT(esc(l))}</span><button class="delbtn" onclick="hCustom.splice(${i},1);renderHCustom()">&#10005;</button></div>`).join('')}
+function generateHeader(){
+  const count=parseInt(document.getElementById('h-count').value)||0;
+  const eligible=hSel.size?[...hSel].map(i=>HPOOL[i]):[...HPOOL];
+  const candidates=[...eligible,...hCustom];
+  const picked=[...candidates].sort(()=>Math.random()-.5).slice(0,Math.min(count,candidates.length));
+  const FIXED=['MIME-Version: 1.0','To: [to]','From: [from] <[smtp]>','Subject: [subject] ID**[rndu_3]','Date: [date]','X-MS-Exchange-CrossTenant-FromEntityHeader: null','Content-Type: multipart/alternative; boundary="=-[bndun_8]+[bndn_13]=="'];
+  document.getElementById('h-out').innerHTML=[...FIXED,...picked].map(l=>colorHLine(esc(l))).join('\n');
+}
+
+// ════ HTML GENERATOR ════════════════════════════════════════
+
+// --- Style Mutation Setup ---
+const STYLE_TAGS = ['p','table','tr','td','hr','span','div','a','strong','em','br','img','h1','h2','h3','li','ul','ol'];
+const STYLE_PROPS = [
+  {name:'padding', fn:()=>`${ri(0,20)}px ${ri(0,30)}px`},
+  {name:'margin', fn:()=>`${ri(0,15)}px ${ri(0,20)}px`},
+  {name:'font-size', fn:()=>`${ri(10,18)}px`},
+  {name:'line-height', fn:()=>(ri(12,28)/10).toFixed(1)},
+  {name:'letter-spacing', fn:()=>`${ri(0,3)}px`},
+  {name:'border-width', fn:()=>`${ri(0,2)}px`},
+  {name:'opacity', fn:()=>(ri(95,100)/100).toFixed(2)},
+  {name:'word-spacing', fn:()=>`${ri(0,3)}px`},
+  {name:'border-radius', fn:()=>`${ri(0,4)}px`},
+];
+
+let selStyleTags = new Set(['p','table','hr','tr']);
+let selStyleProps = new Set(['padding','margin','font-size','line-height']);
+
+function initStyleChecks(){
+  // Tags
+  const tc=document.getElementById('style-tag-checks');
+  STYLE_TAGS.forEach(t=>{
+    const btn=document.createElement('button');
+    btn.className='btn sm'+(selStyleTags.has(t)?' g':'');
+    btn.textContent='<'+t+'>';
+    btn.style.fontSize='.62rem';btn.style.padding='4px 9px';btn.style.letterSpacing='1px';
+    btn.onclick=()=>{
+      selStyleTags.has(t)?selStyleTags.delete(t):selStyleTags.add(t);
+      btn.className='btn sm'+(selStyleTags.has(t)?' g':'');
+    };
+    tc.appendChild(btn);
+  });
+  // Props
+  const pc=document.getElementById('style-prop-checks');
+  STYLE_PROPS.forEach(p=>{
+    const btn=document.createElement('button');
+    btn.className='btn sm'+(selStyleProps.has(p.name)?' p':'');
+    btn.textContent=p.name;
+    btn.style.fontSize='.62rem';btn.style.padding='4px 9px';btn.style.letterSpacing='1px';
+    btn.onclick=()=>{
+      selStyleProps.has(p.name)?selStyleProps.delete(p.name):selStyleProps.add(p.name);
+      btn.className='btn sm'+(selStyleProps.has(p.name)?' p':'');
+    };
+    pc.appendChild(btn);
+  });
+}
+
+function buildRandomStyle(){
+  // Build a random inline style string from selected props
+  const parts=[];
+  selStyleProps.forEach(name=>{
+    const prop=STYLE_PROPS.find(p=>p.name===name);
+    if(prop) parts.push(`${name}:${prop.fn()}`);
+  });
+  return parts.join(';');
+}
+
+function applyStyleMutations(html){
+  // For each selected tag, find all occurrences and replace/add style=""
+  selStyleTags.forEach(tag=>{
+    // Match opening tags: <tag ...> or <tag> (not self-closing like <br/>)
+    const re=new RegExp(`<${tag}(\\s[^>]*?)?>`, 'gi');
+    html=html.replace(re, (match, attrs='')=>{
+      const newStyle=buildRandomStyle();
+      if(!newStyle) return match;
+      // If tag already has a style attr, append our values; else add style attr
+      if(/style\s*=/i.test(attrs)){
+        return match.replace(/style\s*=\s*["']([^"']*)["']/i, (sm, existing)=>{
+          return `style="${existing}; ${newStyle}"`;
+        });
+      } else {
+        return `<${tag}${attrs} style="${newStyle}">`;
+      }
+    });
+  });
+  return html;
+}
+
+// --- Custom HTML Tag Injection ---
+let attrRules=[];
+function addAttrRule(){
+  const sel=document.getElementById('attr-tag').value;
+  const custom=document.getElementById('attr-custom').value.trim();
+  const tagName=(sel==='custom...'&&custom)?custom:sel;
+  const count=parseInt(document.getElementById('attr-count').value)||1;
+  const after=document.getElementById('attr-after').value;
+  const style=document.getElementById('attr-style').value.trim();
+  attrRules.push({tagName,count,after,style});
+  renderAttrRules();
+}
+function renderAttrRules(){
+  const el=document.getElementById('attr-rules');el.innerHTML='';
+  attrRules.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='ctag blue';
+    const selfClosing=['hr','br','img','input','meta','link'].includes(r.tagName);
+    const preview=selfClosing?`<${r.tagName}${r.style?` style="${r.style}"`:''}/>` :`<${r.tagName}${r.style?` style="${r.style}"`:''}></${r.tagName}>`;
+    d.innerHTML=`<span><span style="color:var(--a)">${esc(preview)}</span> <span style="color:var(--yl)">×${r.count}</span> after &lt;${r.after}&gt;</span><button class="delbtn" onclick="attrRules.splice(${i},1);renderAttrRules()">&#10005;</button>`;
+    el.appendChild(d);
+  });
+}
+
+function applyCustomTags(html){
+  attrRules.forEach(rule=>{
+    const {tagName,count,after,style}=rule;
+    const selfClosing=['hr','br','img','input','meta','link'].includes(tagName);
+    const insertTag=selfClosing?`<${tagName}${style?` style="${style}"`:''}/>` :`<${tagName}${style?` style="${style}"`:''}></${tagName}>`;
+    
+    // Find all positions of closing '>' after the target tag
+    let positions=[];
+    if(after==='any'){
+      // insert after any closing >
+      const re=/>/g;let m;
+      while((m=re.exec(html))!==null) positions.push(m.index+1);
+    } else {
+      // insert after closing > of <after ...>
+      const re=new RegExp(`<${after}(\\s[^>]*)?>`, 'gi');let m;
+      while((m=re.exec(html))!==null) positions.push(m.index+m[0].length);
+    }
+    
+    if(!positions.length) return;
+    // Pick `count` random positions
+    const picked=[...positions].sort(()=>Math.random()-.5).slice(0,Math.min(count,positions.length));
+    picked.sort((a,b)=>b-a); // insert from back to front to preserve positions
+    picked.forEach(pos=>{html=html.slice(0,pos)+insertTag+html.slice(pos)});
+  });
+  return html;
+}
+
+// --- Tag injection + scatter ---
+let tagRules=[],scatterRules=[];
+function addTagRule(){
+  const tag=document.getElementById('e-tag').value.trim();
+  const repeat=parseInt(document.getElementById('e-repeat').value)||1;
+  const sep=document.getElementById('e-sep').value;
+  if(!tag)return;
+  tagRules.push({tag,repeat,sep});
+  renderTagRules();
+}
+function renderTagRules(){
+  document.getElementById('tag-rules').innerHTML=tagRules.map((r,i)=>
+    `<div class="ctag"><span><span class="tag">${esc(r.tag)}</span> <span style="color:var(--yl)">×${r.repeat}</span> sep:"${esc(r.sep)}"</span><button class="delbtn" onclick="tagRules.splice(${i},1);renderTagRules()">&#10005;</button></div>`
+  ).join('');
+}
+function addScatterRule(){
+  const tag=document.getElementById('e-stag').value.trim();
+  const count=parseInt(document.getElementById('e-scount').value)||0;
+  if(!tag)return;
+  scatterRules.push({tag,count});
+  renderScatterRules();
+}
+function renderScatterRules(){
+  document.getElementById('scatter-rules').innerHTML=scatterRules.map((r,i)=>
+    `<div class="ctag"><span><span class="tag">${esc(r.tag)}</span> <span style="color:var(--yl)">×${r.count}</span> scattered</span><button class="delbtn" onclick="scatterRules.splice(${i},1);renderScatterRules()">&#10005;</button></div>`
+  ).join('');
+}
+
+// --- Tag reference ---
+
+// ════ TEMPLATE MANAGEMENT ════════════════════════════════════
+const DEFAULT_TMPL = TMPL;
+const DEFAULT_INJECT_POS = [...INJECT_POS];
+
+let activeTmpl = DEFAULT_TMPL;
+let activeInjectPos = [...DEFAULT_INJECT_POS];
+
+function computeInjectPositions(html) {
+  // Find positions after every closing '>' in the template
+  const positions = [];
+  for (let i = 0; i < html.length; i++) {
+    if (html[i] === '>') positions.push(i + 1);
+  }
+  return positions;
+}
+
+function loadTemplateFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const raw = e.target.result.trim();
+    if (!raw) {
+      setTmplStatus('&#9888; File is empty.', 'var(--a2)');
+      return;
+    }
+    // Validate __CHAINSLOT__ presence
+    const hasSlot = raw.includes('__CHAINSLOT__');
+    activeTmpl = raw;
+    activeInjectPos = computeInjectPositions(raw);
+    const charCount = raw.length.toLocaleString();
+    const posCount = activeInjectPos.length.toLocaleString();
+    document.getElementById('tmpl-reset-btn').style.display = '';
+    document.getElementById('tmpl-status').textContent = '✔ custom template loaded';
+    document.getElementById('tmpl-status').style.color = 'var(--gn)';
+    let info = `<div class="ctag blue" style="margin-top:0"><span><span style="color:var(--gn)">&#10003;</span> ${esc(file.name)} &mdash; ${charCount} chars &mdash; ${posCount} inject positions`;
+    if (!hasSlot) {
+      info += ` &mdash; <span style="color:var(--a2)">&#9888; no __CHAINSLOT__ found — chain injection will be skipped</span>`;
+    } else {
+      info += ` &mdash; <span style="color:var(--gn)">__CHAINSLOT__ &#10003;</span>`;
+    }
+    info += `</span></div>`;
+    document.getElementById('tmpl-info').innerHTML = info;
+  };
+  reader.onerror = () => setTmplStatus('&#9888; Error reading file.', 'var(--a2)');
+  reader.readAsText(file);
+  // Reset file input so same file can be re-loaded
+  input.value = '';
+}
+
+function resetTemplate() {
+  activeTmpl = DEFAULT_TMPL;
+  activeInjectPos = [...DEFAULT_INJECT_POS];
+  document.getElementById('tmpl-reset-btn').style.display = 'none';
+  document.getElementById('tmpl-status').textContent = 'using default template';
+  document.getElementById('tmpl-status').style.color = '';
+  document.getElementById('tmpl-info').innerHTML = '';
+}
+
+function setTmplStatus(msg, color) {
+  const el = document.getElementById('tmpl-status');
+  el.innerHTML = msg;
+  el.style.color = color || '';
+}
+
+// ─── MAIN GENERATE ───────────────────────────────────────
+function generateHTML(){
+  const personal=document.getElementById('e-personal').value.trim();
+  const oneLine=document.getElementById('opt-oneline').checked;
+  const wrapB64=document.getElementById('opt-b64').checked;
+
+  let html=activeTmpl;
+
+  // 1. Build and inject chain at CHAINSLOT
+  const chain=tagRules.map(r=>Array(r.repeat).fill(r.tag).join(r.sep)).join(' ');
+  html=html.replace('__CHAINSLOT__', chain?' '+chain+' ':' ');
+
+  // 2. Scatter tags at random inject positions
+  scatterRules.forEach(rule=>{
+    if(!rule.count||!activeInjectPos.length)return;
+    const count=Math.min(rule.count,activeInjectPos.length);
+    const shuffled=[...activeInjectPos].sort(()=>Math.random()-.5).slice(0,count);
+    shuffled.sort((a,b)=>b-a);
+    shuffled.forEach(pos=>{html=html.slice(0,pos)+rule.tag+html.slice(pos)});
+  });
+
+  // 3. Apply inline style mutations
+  html=applyStyleMutations(html);
+
+  // 4. Inject custom HTML tags
+  html=applyCustomTags(html);
+
+  // 5. Prepend personal content after <body ...>
+  if(personal){
+    const bodyEnd=html.indexOf('>');
+    if(bodyEnd!==-1) html=html.slice(0,bodyEnd+1)+' '+personal+' '+html.slice(bodyEnd+1);
+  }
+
+  // 6. One line
+  if(oneLine) html=html.replace(/\s*\n\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+
+  // 7. Base64 tag wrap (no encoding — raw HTML between tags, always single line)
+  if(wrapB64) html=`<--base64-->${html.replace(/\s*\n\s*/g,' ').replace(/\s{2,}/g,' ').trim()}</--base64-->`;
+
+  document.getElementById('e-out').textContent=html;
+  document.getElementById('e-size-info').textContent=`${html.length.toLocaleString()} chars`;
+}
+
+// ════ UTILS ══════════════════════════════════════════════════
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hlT(html){return html.replace(/(\[[^\]]+\])/g,'<span class="tag">$1</span>')}
+function colorHLine(html){
+  return html.replace(/^([^:]+:)(.*)/,(_,k,v)=>
+    `<span style="color:#5d9bbd">${k}</span><span style="color:#c8d8e8">${v.replace(/(\[[^\]]+\])/g,'<span style="color:var(--a2)">$1</span>')}</span>`
+  );
+}
+function copyEl(id){
+  const t=document.getElementById(id).innerText||document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    document.querySelectorAll('.copy-btn').forEach(b=>{
+      const o=b.innerHTML;b.innerHTML='&#10003; COPIED';b.style.color='var(--gn)';b.style.borderColor='var(--gn)';
+      setTimeout(()=>{b.innerHTML=o;b.style.color='';b.style.borderColor=''},1500);
+    });
+  });
+}
+
+// ════ INLINE STYLE EXAMPLES ══════════════════════════════════
+const STYLE_EXAMPLES = [
+  { label: 'Hidden zero-size (invisible cloak)',         style: 'color:white;background-color:white;width:0px;height:0px;border:none;outline:none;box-shadow:none;font-size:0;line-height:0;display:inline' },
+  { label: 'Fully hidden — display none',                style: 'display:none;visibility:hidden;opacity:0;width:0;height:0;overflow:hidden;font-size:0;line-height:0' },
+  { label: 'Ghost block — off-screen position',          style: 'position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0' },
+  { label: 'White-on-white text filler',                 style: 'color:#ffffff;background:#ffffff;font-size:1px;line-height:1px;mso-hide:all' },
+  { label: 'Tiny transparent spacer',                    style: 'display:inline-block;width:0;height:0;max-height:0;max-width:0;font-size:0;line-height:0;mso-hide:all;overflow:hidden' },
+  { label: 'Zero-height collapsed row',                  style: 'height:0;max-height:0;overflow:hidden;mso-hide:all;font-size:0;line-height:0' },
+  { label: 'Invisible inline span',                      style: 'font-size:0;color:transparent;line-height:0;display:inline;mso-hide:all' },
+  { label: 'Full-width white divider',                   style: 'display:block;width:100%;height:1px;background:white;border:none;margin:0;padding:0;font-size:0;line-height:0' },
+  { label: 'Table reset / collapse',                     style: 'border-collapse:collapse;border-spacing:0;mso-table-lspace:0pt;mso-table-rspace:0pt' },
+  { label: 'Outlook-safe image reset',                   style: 'border:none;height:auto;line-height:100%;outline:none;text-decoration:none;display:block' },
+  { label: 'Responsive max-width container',             style: 'width:100%;max-width:600px;margin:0 auto;padding:0' },
+  { label: 'Centered text block',                        style: 'font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#333333;text-align:center;padding:9px 18px' },
+  { label: 'Preheader / preview text hide',              style: 'display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all' },
+  { label: 'Button link style',                          style: 'display:inline-block;padding:10px 24px;background-color:#0066cc;color:#ffffff;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;text-decoration:none;border-radius:4px' },
+  { label: 'Dark mode safe white bg',                    style: 'background-color:#ffffff !important;color:#333333 !important' },
+  { label: 'Full bleed section',                         style: 'width:100%;margin:0;padding:0;background-color:#f4f4f4;border:none' },
+  { label: 'Soft shadow card',                           style: 'background:#ffffff;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.08);padding:18px;margin:0 auto;max-width:560px' },
+  { label: 'Muted footer text',                          style: 'font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#999999;text-align:center;padding:12px' },
+  { label: 'Hairline horizontal rule',                   style: 'border:none;border-top:1px solid #e0e0e0;height:0;margin:12px 0' },
+  { label: 'Left-aligned label text',                    style: 'font-family:Arial,sans-serif;font-size:13px;color:#555555;text-align:left;padding:4px 0;line-height:1.4' },
+];
+
+function renderStyleExamples(){
+  const el=document.getElementById('style-examples');
+  if(!el) return;
+  el.innerHTML='';
+  STYLE_EXAMPLES.forEach(item=>{
+    const d=document.createElement('div');
+    d.className='pi';
+    d.title='Click to copy style';
+    d.innerHTML=`<div class="pc"><span style="color:var(--yl);font-size:.6rem;letter-spacing:1px;display:block;margin-bottom:2px">${esc(item.label)}</span><span class="tag">${esc(item.style)}</span></div>`;
+    d.onclick=()=>{
+      navigator.clipboard.writeText(item.style).then(()=>{
+        const orig=d.style.borderColor;
+        d.style.borderColor='var(--gn)';
+        d.querySelector('.tag').style.color='var(--gn)';
+        setTimeout(()=>{d.style.borderColor='';d.querySelector('.tag').style.color='';},1200);
+      });
+      document.getElementById('attr-style').value=item.style;
+    };
+    el.appendChild(d);
+  });
+}
+
+// ════ INIT ════════════════════════════════════════════════════
+renderHPool();
+renderStyleExamples();
+initStyleChecks();
+tagRules=[{tag:'[rndun_16]',repeat:1,sep:'/'},{tag:'[rndn_2]',repeat:2,sep:'/'},{tag:'[rndln_2]',repeat:120,sep:'/'}];
+renderTagRules();
+scatterRules=[{tag:'[rndln_2]',count:15}];
+renderScatterRules();
+generateHeader();
+</script>
+</body>
+</html>
